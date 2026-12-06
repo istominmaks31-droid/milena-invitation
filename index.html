@@ -18,6 +18,12 @@ h2{font-size:27px;margin:8px 0 14px} p{font:17px/1.65 Arial,sans-serif}
 .unit small{font:12px Arial,sans-serif;color:#936777}
 button{border:0;border-radius:30px;padding:15px 25px;margin:8px;font-size:17px;cursor:pointer;background:#d96f8c;color:white;box-shadow:0 6px 15px #d96f8c40}
 button.alt{background:#fff;color:#b34f70;border:1px solid #f2b7c8}
+#no-button{touch-action:manipulation;transition:left .28s ease,top .28s ease,transform .28s ease;z-index:25}
+.choco-overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:#492532b8;backdrop-filter:blur(7px);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
+.choco-overlay.open{opacity:1;visibility:visible}
+.choco-card{position:relative;width:min(100%,390px);padding:30px 22px;background:linear-gradient(145deg,#fffaf7,#ffe8ed);border:1px solid white;border-radius:26px;text-align:center;box-shadow:0 20px 60px #240b174d;transform:scale(.88);transition:transform .35s ease}
+.choco-overlay.open .choco-card{transform:scale(1)}
+.choco-card h2{color:#c45c7a}.choco-card .choco{font-size:58px;margin:12px 0}
 #surprise{display:none;margin-top:18px;padding:18px;background:#fff0f3;border-radius:18px;font:17px/1.6 Arial,sans-serif}
 #surprise img{display:block;width:100%;max-width:560px;height:auto;margin:18px auto 0;border-radius:20px;box-shadow:0 10px 28px #b85b7b25}
 .hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}.hearts span{position:absolute;bottom:-40px;opacity:.5;animation:float 12s linear infinite;font-size:22px}@keyframes float{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
@@ -80,7 +86,7 @@ footer{font:13px Arial,sans-serif;color:#a87987;margin-top:30px}
   <section class="card">
     <h2>Ну что, проведём этот день вместе?</h2>
     <button onclick="answer(true)">Да ❤️</button>
-    <button class="alt" onclick="answer(false)">Мне нужно подумать</button>
+    <button class="alt" id="no-button" type="button" onclick="handleNoButton()">Нет 😒</button>
     <p id="reply" aria-live="polite"></p>
   </section>
   <footer>Сделано с любовью <button class="secret-heart" type="button" aria-label="Открыть маленький секрет" onclick="openSecret(event)">💗</button></footer>
@@ -92,6 +98,14 @@ footer{font:13px Arial,sans-serif;color:#a87987;margin-top:30px}
     <h2 id="secret-title">Мой самый любимый секрет</h2>
     <p>Если ты нашла это место, значит, для тебя приготовлен ещё один маленький сюрприз. Просто знай: ты делаешь мой мир намного красивее. ❤️</p>
     <img src="teddy-bunny.png" alt="Мишка и зайчик обнимаются">
+  </div>
+</div>
+<div class="choco-overlay" id="choco-overlay" role="dialog" aria-modal="true" aria-labelledby="choco-title" onclick="if(event.target===this)closeChocolate()">
+  <div class="choco-card">
+    <h2 id="choco-title">Ты меня поймала, молодец!</h2>
+    <div class="choco">🍫</div>
+    <p>Вот тебе шоколадка 🍫</p>
+    <button type="button" onclick="closeChocolate()">Ура! ❤️</button>
   </div>
 </div>
 <script>
@@ -137,6 +151,41 @@ function openSecret(event){
 function closeSecret(){document.getElementById('secret-overlay').classList.remove('open');document.body.style.overflow=''}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSecret()});
 function answer(yes){document.getElementById('reply').textContent=yes?'Ура! Тогда этот день будет ещё особеннее 🥰':'Хорошо, я подожду. Главное — чтобы тебе было комфортно 💗'}
+
+let noButtonMoves=0;
+let noButtonReady=false;
+const noButtonEmojis=['😳','😜','😝','😴'];
+function handleNoButton(){
+  const button=document.getElementById('no-button');
+  if(noButtonReady){
+    document.getElementById('choco-overlay').classList.add('open');
+    document.body.style.overflow='hidden';
+    return;
+  }
+  const positions=[
+    [0.12,0.28],
+    [0.72,0.42],
+    [0.18,0.68],
+    [0.62,0.78]
+  ];
+  const [x,y]=positions[noButtonMoves];
+  button.textContent=noButtonEmojis[noButtonMoves];
+  button.style.position='fixed';
+  button.style.left=Math.max(12,Math.min(window.innerWidth-button.offsetWidth-12,window.innerWidth*x))+'px';
+  button.style.top=Math.max(12,Math.min(window.innerHeight-button.offsetHeight-12,window.innerHeight*y))+'px';
+  button.style.transform='scale(1.06)';
+  noButtonMoves++;
+  if(noButtonMoves===4){
+    noButtonReady=true;
+    button.setAttribute('aria-label','Нажми, чтобы получить шоколадку');
+  }
+  setTimeout(()=>{button.style.transform='scale(1)'},280);
+}
+function closeChocolate(){
+  document.getElementById('choco-overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeChocolate()});
 for(let i=0;i<16;i++){let e=document.createElement('span');e.textContent=['♡','♥','💗','✿'][i%4];e.style.left=(Math.random()*100)+'%';e.style.animationDelay=(Math.random()*12)+'s';e.style.animationDuration=(9+Math.random()*9)+'s';document.getElementById('hearts').appendChild(e)}
 </script>
 </body></html>
